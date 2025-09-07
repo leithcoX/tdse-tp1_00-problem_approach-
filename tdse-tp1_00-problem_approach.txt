@@ -1,0 +1,40 @@
+Se busca implementar un sistema de estacionamiento de uso general,cuando un vehículo se dirige hacia la entrada y es detectado por los sensores, el sistema procesa la solicitud y acciona la barrera si corresponde, asegurando un ingreso seguro y controlado. El mismo debe contar con las siguientes características: 
+El loop detector se encarga detectar la presencia de un vehículo sobre la bobina en el suelo. El IR Photocell detecta paso o presencia frente a la barrera.
+Mediante una conexión inalámbrica o un botón se controla el estado de la barrera.
+La barrera es el sistema físico que sube o baja. 
+
+Es posible describir al sistema en tres módulos principales, cada uno con su propio comportamiento:
+Módulo sensor: 
+Consta de una entrada binaria y genera eventos según el cambio de estado, por ejemplo si detecto un vehículo se presiona el botón. 
+Este bloque consta de dos estados, inactivo(0) y activo (1). 
+Módulo System(procesamiento): 
+Se encarga de recibir eventos desde los sensores evaluando distintas condiciones para generar señales de salida hacia el actuador.
+Modelo actuador (en este caso la barrera): 
+La entrada la recibe del sistema y consta de dos estados, barrera abajo (0) y barrera arriba (1) transicionando según la señal que recibe. Aplicado a nuestro prototipo, un LED representará dependiendo de si está prendido o apagado el estado de la barrera. 
+
+Desarrollo del módulo sensor: 
+Este módulo consta de dos eventos por cada estado, los cuales son  EV_BTN_XX_PRESSED y EV_BTN_XX_ HOVER , que representan respectivamente la acción de presionar el botón y la de soltarlo.  
+Para el desarrollo del sensor statechart, cuatro acciones fueron llevadas a cabo: 
+tick= DEL_BTN_XX_MAX setea un timer para contrarrestar el efecto rebote, se decrementa la variable  tick en una unidad y se envían las señales pressed y hover al modelo system. 
+ 
+Desarrollo del módulo system: 
+En este otro módulo se utilizaron dos eventos por cada sensor, representando el estado de encendido y apagado para cada uno: 
+EV_SYS_IR_OFF representa al sensor IR en estado apagado. 
+EV_SYS_IR_ON representa al sensor IR en estado encendido. 
+EV_SYS_LDET_OFF representa al Loop Detector en estado apagado. 
+EV_SYS_LDET_ON representa al Loop Detector en estado encendido. 
+
+Por otra parte se definieron cuatro acciones posibles: 
+Se define un timer con un tiempo máximo, suficiente como para que el auto pueda atravesar la barrera, se decrementa el tiempo en una unidad y para finalizar el sistema envía señales al actuador indicando si debe abrir o cerrar la barrera.  
+
+
+Desarrollo del módulo actuador: 
+Para este último apartado se planificaron únicamente dos eventos por cada estado, siendo estas las acciones enviadas por la etapa de system, estos eventos son : 
+EV_ACT_OPEN_BARRIER la cual se define como la señal enviada para abrir la barrera.
+EV_ACT_CLOSE_BARRIER la cual se define como la señal enviada para cerrar la barrera. 
+Con respecto a las acciones que realiza este módulo podemos distinguir : 
+_Se setea un timer de 30 segundos el cual indica el tiempo que tarda la barrera tanto para subir como para bajar.
+_Se decrementa el tiempo en una unidad hasta que se establece la barrera. 
+_op_toggle_led_every() será nuestra acción que se encargue de prender y apagar el led a determinada frecuencia, cada 1 y 3 segundos para cuando la barrera está subiendo y bajando respectivamente. 
+Por último las acciones de op_set_led(ON) y op_set_led(OFF) encienden y apagan el led para cuando la barrera se establece en el estado de abierto y cerrado. 
+
